@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('反馈详情')}"></head>
+<body class="snowlit-admin">
+<div class="snowlit-shell">
+    <div th:replace="~{admin/fragments :: sidebar('feedback')}"></div>
+    <main class="snowlit-main">
+        <div th:replace="~{admin/fragments :: topbar}"></div>
+        <div class="snowlit-content">
+            <div class="snowlit-card" th:if="${feedback != null}">
+                <h3 th:text="${feedback.title ?: '-'}">-</h3>
+                <table class="table table-bordered snowlit-detail-table">
+                    <tr><th>类型</th><td th:text="${feedback.type ?: '-'}">-</td></tr>
+                    <tr><th>状态</th><td th:text="${feedback.status ?: '-'}">-</td></tr>
+                    <tr><th>内容</th><td><pre th:text="${feedback.content ?: '-'}"></pre></td></tr>
+                    <tr><th>联系方式</th><td th:text="${feedback.contact ?: '-'}">-</td></tr>
+                    <tr><th>提交人</th><td th:text="${feedback.submitUser ?: '-'}">-</td></tr>
+                    <tr><th>页面 URL</th><td th:text="${feedback.pageUrl ?: '-'}">-</td></tr>
+                    <tr><th>User Agent</th><td th:text="${feedback.userAgent ?: '-'}">-</td></tr>
+                </table>
+                <h4>截图链接</h4>
+                <div th:if="${#lists.isEmpty(screenshots)}" class="snowlit-muted">无截图</div>
+                <div th:each="url : ${screenshots}">
+                    <a th:href="${url}" th:text="${url}" target="_blank" rel="noopener"></a>
+                </div>
+                <div class="m-t-sm">
+                    <a class="btn btn-success" th:href="@{'/admin/feedback/process/' + ${feedback.id}}">处理</a>
+                    <a class="btn btn-default" th:href="@{/admin/feedback}">返回</a>
+                </div>
+            </div>
+            <div class="snowlit-card" th:if="${feedback == null}">反馈不存在</div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>

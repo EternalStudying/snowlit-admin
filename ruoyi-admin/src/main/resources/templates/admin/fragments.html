@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta th:content="${session.csrf_token}" name="csrf-token"/>
+    <title th:text="${title}">Snowlit 管理端</title>
+    <link th:href="@{/css/bootstrap.min.css?v=3.4.1}" rel="stylesheet"/>
+    <link th:href="@{/css/font-awesome.min.css?v=4.7.0}" rel="stylesheet"/>
+    <link th:href="@{/ajax/libs/bootstrap-table/bootstrap-table.min.css?v=1.24.1}" rel="stylesheet"/>
+    <link th:href="@{/css/animate.min.css?v=20210831}" rel="stylesheet"/>
+    <link th:href="@{/css/style.min.css?v=20250731}" rel="stylesheet"/>
+    <link th:href="@{/ruoyi/css/ry-ui.css?v=4.8.3}" rel="stylesheet"/>
+    <link th:href="@{/snowlit/admin.css?v=20260519}" rel="stylesheet"/>
+</head>
+<body>
+<div th:fragment="sidebar(active)" class="snowlit-sidebar">
+    <div class="snowlit-brand">Snowlit 管理端</div>
+    <a th:href="@{/admin/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'">数据概览</a>
+    <a th:href="@{/admin/update-notices}" th:classappend="${active == 'notices'} ? 'active'">更新公告</a>
+    <a th:href="@{/admin/feedback}" th:classappend="${active == 'feedback'} ? 'active'">用户反馈</a>
+    <a th:href="@{/admin/content}" th:classappend="${active == 'content'} ? 'active'">内容浏览</a>
+    <a th:href="@{/admin/data}" th:classappend="${active == 'data'} ? 'active'">数据管理</a>
+</div>
+
+<div th:fragment="topbar" class="snowlit-topbar">
+    <div class="snowlit-muted">私密纪念空间的数据管理</div>
+    <div>
+        <span th:text="${session.SNOWLIT_ADMIN_DISPLAY_NAME ?: '管理员'}">管理员</span>
+        <button type="button" class="btn btn-default btn-sm" id="adminLogout">退出</button>
+    </div>
+</div>
+
+<div th:fragment="scripts">
+    <script th:inline="javascript"> var ctx = [[@{/}]]; </script>
+    <script th:src="@{/js/jquery.min.js?v=3.7.1}"></script>
+    <script th:src="@{/js/bootstrap.min.js?v=3.4.1}"></script>
+    <script th:src="@{/ajax/libs/bootstrap-table/bootstrap-table.min.js?v=1.24.1}"></script>
+    <script th:src="@{/ajax/libs/bootstrap-table/locale/bootstrap-table-zh-CN.min.js?v=1.24.1}"></script>
+    <script th:src="@{/ajax/libs/bootstrap-table/extensions/mobile/bootstrap-table-mobile.js?v=1.24.1}"></script>
+    <script th:src="@{/ajax/libs/validate/jquery.validate.min.js?v=1.21.0}"></script>
+    <script th:src="@{/ajax/libs/validate/jquery.validate.extend.js?v=1.21.0}"></script>
+    <script th:src="@{/ajax/libs/validate/messages_zh.js?v=1.21.0}"></script>
+    <script th:src="@{/ajax/libs/blockUI/jquery.blockUI.js?v=2.70.0}"></script>
+    <script th:src="@{/ajax/libs/layer/layer.min.js?v=3.7.0}"></script>
+    <script th:src="@{/ruoyi/js/common.js?v=4.8.3}"></script>
+    <script th:src="@{/ruoyi/js/ry-ui.js?v=4.8.3}"></script>
+    <script>
+        $("#adminLogout").on("click", function () {
+            $.post(ctx + "admin/logout", function (result) {
+                if (result.code === 0) {
+                    window.location.href = ctx + "admin/login";
+                } else {
+                    $.modal.alertError(result.msg || "退出失败");
+                }
+            });
+        });
+        function snowlitText(value) {
+            return value === undefined || value === null || value === "" ? "-" : value;
+        }
+    </script>
+</div>
+</body>
+</html>

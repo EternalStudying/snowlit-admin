@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.snowlit.admin.mapper.AdminUserMapper">
+    <resultMap id="AdminUserResult" type="com.ruoyi.snowlit.admin.domain.AdminUser">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="passwordHash" column="password_hash"/>
+        <result property="passwordSalt" column="password_salt"/>
+        <result property="displayName" column="display_name"/>
+        <result property="enabled" column="enabled"/>
+        <result property="lastLoginAt" column="last_login_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="selectByUsername" resultMap="AdminUserResult">
+        select id, username, password_hash, password_salt, display_name, enabled, last_login_at, created_at, updated_at
+        from admin_user
+        where username = #{username}
+        limit 1
+    </select>
+
+    <select id="selectById" resultMap="AdminUserResult">
+        select id, username, password_hash, password_salt, display_name, enabled, last_login_at, created_at, updated_at
+        from admin_user
+        where id = #{id}
+        limit 1
+    </select>
+
+    <select id="countAdmins" resultType="int">
+        select count(*) from admin_user
+    </select>
+
+    <insert id="insertAdminUser" parameterType="com.ruoyi.snowlit.admin.domain.AdminUser" useGeneratedKeys="true" keyProperty="id">
+        insert into admin_user(username, password_hash, password_salt, display_name, enabled, created_at, updated_at)
+        values(#{username}, #{passwordHash}, #{passwordSalt}, #{displayName}, #{enabled}, sysdate(), sysdate())
+    </insert>
+
+    <update id="updateLastLoginAt">
+        update admin_user set last_login_at = sysdate(), updated_at = sysdate() where id = #{id}
+    </update>
+</mapper>

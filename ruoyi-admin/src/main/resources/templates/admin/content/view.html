@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('内容详情')}"></head>
+<body class="snowlit-admin">
+<div class="snowlit-shell">
+    <div th:replace="~{admin/fragments :: sidebar('content')}"></div>
+    <main class="snowlit-main">
+        <div th:replace="~{admin/fragments :: topbar}"></div>
+        <div class="snowlit-content">
+            <div class="snowlit-card">
+                <h3 th:text="${detail.title ?: '-'}">-</h3>
+                <p>模块：<span th:text="${detail.module ?: '-'}">-</span> / ID：<span th:text="${detail.id ?: '-'}">-</span></p>
+                <table class="table table-bordered snowlit-detail-table">
+                    <tr th:if="${detail.fields == null || detail.fields.isEmpty()}">
+                        <td class="text-center snowlit-muted">暂无数据</td>
+                    </tr>
+                    <tr th:each="item : ${detail.fields}">
+                        <th th:text="${item.key}">字段</th>
+                        <td th:text="${item.value == null || item.value == '' ? '-' : item.value}">-</td>
+                    </tr>
+                </table>
+                <a class="btn btn-default" th:href="@{/admin/content}">返回</a>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+</body>
+</html>

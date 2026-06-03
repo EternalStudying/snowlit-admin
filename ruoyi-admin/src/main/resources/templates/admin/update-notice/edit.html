@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('编辑公告')}"></head>
+<body class="snowlit-admin">
+<div class="snowlit-shell">
+    <div th:replace="~{admin/fragments :: sidebar('notices')}"></div>
+    <main class="snowlit-main">
+        <div th:replace="~{admin/fragments :: topbar}"></div>
+        <div class="snowlit-content">
+            <div class="snowlit-card" th:if="${notice != null}">
+                <form id="noticeForm">
+                    <input type="hidden" name="id" th:value="${notice.id}">
+                    <div class="form-group"><label>标题</label><input name="title" class="form-control" th:value="${notice.title}"></div>
+                    <div class="form-group"><label>客户端类型</label><input name="clientType" class="form-control" th:value="${notice.clientType ?: 'web'}"></div>
+                    <div class="form-group"><label>版本号</label><input name="version" class="form-control" th:value="${notice.version}"></div>
+                    <div class="form-group"><label>公告内容</label><textarea name="itemsJson" class="form-control" rows="8" th:text="${notice.itemsJson ?: ''}"></textarea></div>
+                    <div class="form-group"><label>发布时间</label><input name="publishedAt" class="form-control" th:value="${notice.publishedAt == null ? '' : #dates.format(notice.publishedAt, 'yyyy-MM-dd HH:mm:ss')}"></div>
+                    <div class="checkbox"><label><input type="checkbox" name="enabled" value="true" th:checked="${notice.enabled}"> 启用</label></div>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <a class="btn btn-default" th:href="@{/admin/update-notices}">返回</a>
+                </form>
+            </div>
+            <div class="snowlit-card" th:if="${notice == null}">公告不存在</div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+<script>
+    $("#noticeForm").validate({
+        rules: { title: { required: true }, clientType: { required: true }, version: { required: true }, itemsJson: { required: true } },
+        submitHandler: function () {
+            $.post(ctx + "admin/update-notices/edit", $("#noticeForm").serialize(), function (result) {
+                if (result.code === 0) {
+                    window.location.href = ctx + "admin/update-notices";
+                } else {
+                    $.modal.alertError(result.msg || "保存失败");
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('Snowlit 管理端')}"></head>
+<body class="snowlit-admin">
+<div class="snowlit-login">
+    <div class="snowlit-login-panel">
+        <h2 class="m-t-none">Snowlit 管理端</h2>
+        <p class="snowlit-muted m-b-lg">私密纪念空间的数据管理</p>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" name="username" class="form-control" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" name="password" class="form-control" autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">登录</button>
+        </form>
+    </div>
+</div>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+<script>
+    $("#loginForm").validate({
+        rules: {
+            username: { required: true },
+            password: { required: true }
+        },
+        submitHandler: function () {
+            $.modal.loading("正在登录，请稍候...");
+            $.post(ctx + "admin/login", $("#loginForm").serialize(), function (result) {
+                $.modal.closeLoading();
+                if (result.code === 0) {
+                    window.location.href = ctx + "admin";
+                } else {
+                    $.modal.alertError(result.msg || "登录失败");
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

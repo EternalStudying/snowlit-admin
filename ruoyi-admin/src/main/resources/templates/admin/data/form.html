@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('数据表单')}"></head>
+<body class="snowlit-admin">
+<div class="snowlit-shell">
+    <div th:replace="~{admin/fragments :: sidebar('data')}"></div>
+    <main class="snowlit-main">
+        <div th:replace="~{admin/fragments :: topbar}"></div>
+        <div class="snowlit-content">
+            <div class="snowlit-card">
+                <h3 th:text="${mode == 'edit' ? '编辑' + table.displayName : '新增' + table.displayName}">数据表单</h3>
+                <form id="dataForm">
+                    <input type="hidden" name="id" th:value="${id ?: ''}">
+                    <div class="form-group" th:each="column : ${columns}" th:with="value=${values == null ? '' : (values[column.name] ?: '')}">
+                        <label>
+                            <span th:text="${column.label}">字段</span>
+                            <small class="snowlit-muted" th:if="${column.reference != null}" th:text="${'关联 ' + column.reference}">关联</small>
+                        </label>
+                        <textarea th:if="${column.type.name() == 'TEXTAREA'}" th:name="${column.name}" class="form-control" rows="5"
+                                  th:required="${mode == 'add' ? column.required : column.editRequired}" th:text="${value}"></textarea>
+                        <select th:if="${column.type.name() == 'BOOLEAN'}" th:name="${column.name}" class="form-control"
+                                th:required="${mode == 'add' ? column.required : column.editRequired}">
+                            <option value="1" th:selected="${value == true || value == 1 || value == '1'}">是</option>
+                            <option value="0" th:selected="${!(value == true || value == 1 || value == '1')}">否</option>
+                        </select>
+                        <input th:if="${column.type.name() != 'TEXTAREA' and column.type.name() != 'BOOLEAN'}"
+                               th:type="${column.type.name() == 'PASSWORD' ? 'password' : (column.type.name() == 'INTEGER' || column.type.name() == 'LONG' || column.type.name() == 'DECIMAL' ? 'number' : 'text')}"
+                               th:step="${column.type.name() == 'DECIMAL' ? 'any' : null}"
+                               th:name="${column.name}" class="form-control"
+                               th:placeholder="${column.type.name() == 'DATE' ? 'yyyy-MM-dd' : (column.type.name() == 'DATETIME' ? 'yyyy-MM-dd HH:mm:ss' : '')}"
+                               th:required="${mode == 'add' ? column.required : column.editRequired}"
+                               th:value="${column.type.name() == 'PASSWORD' ? '' : value}">
+                    </div>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <a class="btn btn-default" th:href="@{/admin/data}">返回</a>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+<script th:inline="javascript">
+    var tableKey = [[${table.tableKey}]];
+    var mode = [[${mode}]];
+    $("#dataForm").validate({
+        submitHandler: function () {
+            $.post(ctx + "admin/data/" + tableKey + "/" + mode, $("#dataForm").serialize(), function (result) {
+                if (result.code === 0) {
+                    window.location.href = ctx + "admin/data";
+                } else {
+                    $.modal.alertError(result.msg || "保存失败");
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.snowlit.admin.mapper.AdminDashboardMapper">
+    <select id="selectSummary" resultType="com.ruoyi.snowlit.admin.domain.AdminDashboardSummary">
+        select
+          (select count(*) from users) as userCount,
+          (select count(*) from albums) as albumCount,
+          (select count(*) from photos) as photoCount,
+          (select count(*) from wishes) as wishCount,
+          (select count(*) from diaries where deleted = 0) as diaryCount,
+          (select count(*) from messages where deleted_at is null) as messageCount,
+          (select count(*) from feedback where status = 'pending') as pendingFeedbackCount,
+          (
+            select title from notices
+            where enabled = 1
+            order by published_at desc, id desc
+            limit 1
+          ) as activeNoticeTitle
+    </select>
+
+    <select id="countMessages" resultType="long">
+        select count(*) from messages where deleted_at is null
+    </select>
+
+    <select id="selectRecentFeedback" resultType="com.ruoyi.snowlit.admin.domain.AdminRecentFeedback">
+        select f.id,
+               f.type,
+               f.status,
+               f.title,
+               u.display_name as submitUser,
+               f.created_at as createdAt
+        from feedback f
+        left join users u on u.id = f.user_id
+        order by f.created_at desc
+        limit 5
+    </select>
+</mapper>

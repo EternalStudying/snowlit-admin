@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('数据管理')}"></head>
+<body class="snowlit-admin">
+<div class="snowlit-shell">
+    <div th:replace="~{admin/fragments :: sidebar('data')}"></div>
+    <main class="snowlit-main">
+        <div th:replace="~{admin/fragments :: topbar}"></div>
+        <div class="snowlit-content">
+            <div class="snowlit-card">
+                <form id="dataSearch" class="form-inline m-b-sm">
+                    <select id="tableKey" class="form-control">
+                        <option th:each="table : ${tables}" th:value="${table.tableKey}" th:text="${table.displayName}">表</option>
+                    </select>
+                    <input id="keyword" class="form-control" placeholder="关键词">
+                    <button type="button" class="btn btn-primary" onclick="refreshTable()">搜索</button>
+                    <button type="button" class="btn btn-success" onclick="addRow()">新增</button>
+                </form>
+                <table id="dataTable"></table>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+<script th:inline="javascript">
+    var tables = [[${tables}]];
+    var tableMap = {};
+    var prefix = ctx + "admin/data";
+    tables.forEach(function (table) {
+        tableMap[table.tableKey] = table;
+    });
+
+    function currentTable() {
+        return tableMap[$("#tableKey").val()];
+    }
+
+    function initTable() {
+        var table = currentTable();
+        var columns = table.listColumns.map(function (column) {
+            return { field: column.name, title: column.label, formatter: snowlitText };
+        });
+        columns.push({ title: "操作", formatter: function (value, row) {
+            var id = row[table.pkColumn];
+            var actions = '<a class="btn btn-info btn-xs" href="' + prefix + '/' + table.tableKey + '/view/' + id + '">查看</a>';
+            actions += ' <a class="btn btn-success btn-xs" href="' + prefix + '/' + table.tableKey + '/edit/' + id + '">编辑</a>';
+            actions += ' <button class="btn btn-danger btn-xs" onclick="removeRow(\'' + table.tableKey + '\',' + id + ')">删除</button>';
+            return actions;
+        }});
+        $("#dataTable").bootstrapTable("destroy").bootstrapTable({
+            url: prefix + "/" + table.tableKey + "/list",
+            method: "post",
+            contentType: "application/x-www-form-urlencoded",
+            pagination: true,
+            sidePagination: "server",
+            queryParams: function (params) {
+                return {
+                    pageSize: params.limit,
+                    pageNum: params.offset / params.limit + 1,
+                    keyword: $("#keyword").val()
+                };
+            },
+            columns: columns
+        });
+    }
+
+    function refreshTable() {
+        $("#dataTable").bootstrapTable("refresh", { pageNumber: 1 });
+    }
+
+    function addRow() {
+        var table = currentTable();
+        window.location.href = prefix + "/" + table.tableKey + "/add";
+    }
+
+    function removeRow(tableKey, id) {
+        var table = tableMap[tableKey];
+        var message = table.softDelete ? "确定删除该数据吗？将按软删除处理。" : "确定删除该数据吗？该表会执行硬删除。";
+        $.modal.confirm(message, function () {
+            $.post(prefix + "/" + tableKey + "/remove", { id: id }, function (result) {
+                result.code === 0 ? refreshTable() : $.modal.alertError(result.msg || "删除失败");
+            });
+        });
+    }
+
+    $("#tableKey").on("change", initTable);
+    initTable();
+</script>
+</body>
+</html>

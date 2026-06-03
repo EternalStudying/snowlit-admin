@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('更新公告')}"></head>
+<body class="snowlit-admin">
+<div class="snowlit-shell">
+    <div th:replace="~{admin/fragments :: sidebar('notices')}"></div>
+    <main class="snowlit-main">
+        <div th:replace="~{admin/fragments :: topbar}"></div>
+        <div class="snowlit-content">
+            <div class="snowlit-card">
+                <form id="noticeSearch" class="form-inline m-b-sm">
+                    <select name="enabled" class="form-control">
+                        <option value="">全部状态</option>
+                        <option value="true">启用</option>
+                        <option value="false">停用</option>
+                    </select>
+                    <input name="keyword" class="form-control" placeholder="标题或内容关键词">
+                    <button type="button" class="btn btn-primary" onclick="refreshTable()">搜索</button>
+                    <a class="btn btn-success" th:href="@{/admin/update-notices/add}">新增公告</a>
+                </form>
+                <table id="noticeTable"></table>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+<script>
+    var prefix = ctx + "admin/update-notices";
+    $("#noticeTable").bootstrapTable({
+        url: prefix + "/list",
+        method: "post",
+        contentType: "application/x-www-form-urlencoded",
+        pagination: true,
+        sidePagination: "server",
+        queryParams: function (params) {
+            return {
+                pageSize: params.limit,
+                pageNum: params.offset / params.limit + 1,
+                enabled: $("#noticeSearch [name='enabled']").val(),
+                keyword: $("#noticeSearch [name='keyword']").val()
+            };
+        },
+        columns: [
+            { checkbox: true },
+            { field: "id", title: "ID" },
+            { field: "title", title: "标题", formatter: snowlitText },
+            { field: "clientType", title: "客户端", formatter: snowlitText },
+            { field: "version", title: "版本号", formatter: snowlitText },
+            { field: "enabled", title: "状态", formatter: function (value) {
+                return value ? '<span class="label label-success">启用</span>' : '<span class="label label-default">停用</span>';
+            }},
+            { field: "publishedAt", title: "发布时间", formatter: snowlitText },
+            { field: "updatedAt", title: "更新时间", formatter: snowlitText },
+            { title: "操作", formatter: function (value, row) {
+                return '<a class="btn btn-info btn-xs" href="' + prefix + '/view/' + row.id + '">查看</a> ' +
+                    '<a class="btn btn-success btn-xs" href="' + prefix + '/edit/' + row.id + '">编辑</a> ' +
+                    '<button class="btn btn-primary btn-xs" onclick="enableNotice(' + row.id + ')">启用</button> ' +
+                    '<button class="btn btn-warning btn-xs" onclick="disableNotice(' + row.id + ')">停用</button> ' +
+                    '<button class="btn btn-danger btn-xs" onclick="removeNotice(' + row.id + ')">删除</button>';
+            }}
+        ]
+    });
+    function refreshTable() {
+        $("#noticeTable").bootstrapTable("refresh", { pageNumber: 1 });
+    }
+    function enableNotice(id) {
+        $.post(prefix + "/enable/" + id, function (result) {
+            result.code === 0 ? refreshTable() : $.modal.alertError(result.msg || "启用失败");
+        });
+    }
+    function disableNotice(id) {
+        $.post(prefix + "/disable/" + id, function (result) {
+            result.code === 0 ? refreshTable() : $.modal.alertError(result.msg || "停用失败");
+        });
+    }
+    function removeNotice(id) {
+        $.modal.confirm("确定删除该公告吗？", function () {
+            $.post(prefix + "/remove", { id: id }, function (result) {
+                result.code === 0 ? refreshTable() : $.modal.alertError(result.msg || "删除失败");
+            });
+        });
+    }
+</script>
+</body>
+</html>

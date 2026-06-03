@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.snowlit.admin.mapper.AdminContentMapper">
+    <select id="selectAlbums" resultType="com.ruoyi.snowlit.admin.domain.ContentRow">
+        select 'albums' as module,
+               id,
+               title,
+               description as summary,
+               author_name as creator,
+               created_at as createdAt,
+               published_at as updatedAt,
+               status
+        from albums
+        where 1 = 1
+        <if test="keyword != null and keyword != ''">
+            and (title like concat('%', #{keyword}, '%') or description like concat('%', #{keyword}, '%') or author_name like concat('%', #{keyword}, '%'))
+        </if>
+        <if test="beginTime != null and beginTime != ''">
+            and created_at &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and created_at &lt;= #{endTime}
+        </if>
+        order by created_at desc, id desc
+    </select>
+
+    <select id="selectPhotos" resultType="com.ruoyi.snowlit.admin.domain.ContentRow">
+        select 'photos' as module,
+               p.id,
+               p.caption as title,
+               p.description as summary,
+               a.author_name as creator,
+               p.taken_at as createdAt,
+               null as updatedAt,
+               '-' as status
+        from photos p
+        left join albums a on a.id = p.album_id
+        where 1 = 1
+        <if test="keyword != null and keyword != ''">
+            and (p.caption like concat('%', #{keyword}, '%') or p.description like concat('%', #{keyword}, '%') or p.location like concat('%', #{keyword}, '%'))
+        </if>
+        <if test="beginTime != null and beginTime != ''">
+            and p.taken_at &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and p.taken_at &lt;= #{endTime}
+        </if>
+        order by p.taken_at desc, p.id desc
+    </select>
+
+    <select id="selectWishes" resultType="com.ruoyi.snowlit.admin.domain.ContentRow">
+        select 'wishes' as module,
+               w.id,
+               w.title,
+               w.description as summary,
+               u.display_name as creator,
+               w.created_at as createdAt,
+               w.updated_at as updatedAt,
+               case when w.completed = 1 then 'completed' else 'pending' end as status
+        from wishes w
+        left join users u on u.id = w.last_operated_by_user_id
+        where 1 = 1
+        <if test="keyword != null and keyword != ''">
+            and (w.title like concat('%', #{keyword}, '%') or w.description like concat('%', #{keyword}, '%') or w.category like concat('%', #{keyword}, '%'))
+        </if>
+        <if test="beginTime != null and beginTime != ''">
+            and w.created_at &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and w.created_at &lt;= #{endTime}
+        </if>
+        order by w.created_at desc, w.id desc
+    </select>
+
+    <select id="selectDiaries" resultType="com.ruoyi.snowlit.admin.domain.ContentRow">
+        select 'diaries' as module,
+               d.id,
+               d.title,
+               d.summary,
+               u.display_name as creator,
+               d.created_at as createdAt,
+               d.updated_at as updatedAt,
+               d.visibility as status
+        from diaries d
+        left join users u on u.id = d.author_user_id
+        where d.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            and (d.title like concat('%', #{keyword}, '%') or d.summary like concat('%', #{keyword}, '%') or d.content_markdown like concat('%', #{keyword}, '%'))
+        </if>
+        <if test="beginTime != null and beginTime != ''">
+            and d.created_at &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and d.created_at &lt;= #{endTime}
+        </if>
+        order by d.created_at desc, d.id desc
+    </select>
+
+    <select id="selectMessages" resultType="com.ruoyi.snowlit.admin.domain.ContentRow">
+        select 'messages' as module,
+               m.id,
+               left(m.content, 40) as title,
+               m.content as summary,
+               u.display_name as creator,
+               m.created_at as createdAt,
+               null as updatedAt,
+               '-' as status
+        from messages m
+        left join users u on u.id = m.author_user_id
+        where m.deleted_at is null
+        <if test="keyword != null and keyword != ''">
+            and (m.content like concat('%', #{keyword}, '%') or u.display_name like concat('%', #{keyword}, '%'))
+        </if>
+        <if test="beginTime != null and beginTime != ''">
+            and m.created_at &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and m.created_at &lt;= #{endTime}
+        </if>
+        order by m.created_at desc, m.id desc
+    </select>
+
+    <select id="selectMoments" resultType="com.ruoyi.snowlit.admin.domain.ContentRow">
+        select 'moments' as module,
+               m.id,
+               m.title,
+               m.content as summary,
+               u.display_name as creator,
+               m.event_time as createdAt,
+               m.updated_at as updatedAt,
+               m.category as status
+        from moments m
+        left join users u on u.id = m.created_by_user_id
+        where m.deleted_at is null
+        <if test="keyword != null and keyword != ''">
+            and (m.title like concat('%', #{keyword}, '%') or m.content like concat('%', #{keyword}, '%') or m.location_name like concat('%', #{keyword}, '%'))
+        </if>
+        <if test="beginTime != null and beginTime != ''">
+            and m.event_time &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and m.event_time &lt;= #{endTime}
+        </if>
+        order by m.event_time desc, m.id desc
+    </select>
+
+    <select id="selectAlbumDetail" resultType="map">
+        select id, title, description, cover_photo_url, author_name, created_at, event_date, location,
+               view_count, like_count, visibility, pinned, sort_order, status, published_at, created_by_user_id
+        from albums
+        where id = #{id}
+        limit 1
+    </select>
+
+    <select id="selectPhotoDetail" resultType="map">
+        select p.id, p.album_id, a.title as album_title, p.preview_url, p.original_url, p.caption,
+               p.description, p.taken_at, p.location, p.sort_order, p.width, p.height
+        from photos p
+        left join albums a on a.id = p.album_id
+        where p.id = #{id}
+        limit 1
+    </select>
+
+    <select id="selectWishDetail" resultType="map">
+        select w.id, w.title, w.description, w.category, w.completed, w.image_url, w.location_name,
+               w.latitude, w.longitude, w.note, w.expected_completed_at, w.completed_at,
+               w.created_at, w.updated_at, u.display_name as last_operated_by_name, w.last_operated_at
+        from wishes w
+        left join users u on u.id = w.last_operated_by_user_id
+        where w.id = #{id}
+        limit 1
+    </select>
+
+    <select id="selectDiaryDetail" resultType="map">
+        select d.id, d.role, d.author_user_id, u.display_name as author_name, d.title, d.summary, d.content_markdown,
+               d.visibility, d.mood_key, d.entry_date, d.weather, d.temperature, d.province, d.city,
+               d.district, d.location_name, d.created_at, d.updated_at
+        from diaries d
+        left join users u on u.id = d.author_user_id
+        where d.id = #{id} and d.deleted = 0
+        limit 1
+    </select>
+
+    <select id="selectMessageDetail" resultType="map">
+        select m.id, m.author_user_id, u.display_name as author_name, m.content, m.image_url,
+               m.image_object_name, m.image_content_type, m.image_size_bytes, m.created_at
+        from messages m
+        left join users u on u.id = m.author_user_id
+        where m.id = #{id} and m.deleted_at is null
+        limit 1
+    </select>
+
+    <select id="selectMomentDetail" resultType="map">
+        select m.id, m.title, m.content, m.event_time, m.end_time, m.location_name, m.address,
+               m.longitude, m.latitude, m.category, m.images_json, m.created_by_user_id,
+               u.display_name as created_by_name, m.created_at, m.updated_at
+        from moments m
+        left join users u on u.id = m.created_by_user_id
+        where m.id = #{id} and m.deleted_at is null
+        limit 1
+    </select>
+
+    <insert id="insertAlbum">
+        insert into albums
+        (title, description, cover_photo_url, author_name, created_at, event_date, location, visibility, pinned, sort_order)
+        values
+        (#{title}, #{description}, #{coverPhotoUrl}, #{authorName}, now(), #{eventDate}, #{location},
+         #{visibility}, coalesce(#{pinned}, 0), coalesce(#{sortOrder}, 100))
+    </insert>
+
+    <update id="updateAlbum">
+        update albums
+        set title = #{title},
+            description = #{description},
+            cover_photo_url = #{coverPhotoUrl},
+            author_name = #{authorName},
+            event_date = #{eventDate},
+            location = #{location},
+            visibility = #{visibility},
+            pinned = coalesce(#{pinned}, 0),
+            sort_order = coalesce(#{sortOrder}, 100)
+        where id = #{id}
+    </update>
+
+    <delete id="deleteAlbum">
+        delete from albums where id = #{id}
+    </delete>
+
+    <insert id="insertPhoto">
+        insert into photos
+        (album_id, preview_url, original_url, caption, description, taken_at, location, width, height, sort_order)
+        values
+        (#{albumId}, #{url}, #{thumbnailUrl}, #{caption}, #{description}, #{takenAt}, #{location},
+         coalesce(#{width}, 0), coalesce(#{height}, 0), coalesce(#{sortOrder}, 100))
+    </insert>
+
+    <update id="updatePhoto">
+        update photos
+        set album_id = #{albumId},
+            preview_url = #{url},
+            original_url = #{thumbnailUrl},
+            caption = #{caption},
+            description = #{description},
+            taken_at = #{takenAt},
+            location = #{location},
+            width = coalesce(#{width}, 0),
+            height = coalesce(#{height}, 0),
+            sort_order = coalesce(#{sortOrder}, 100)
+        where id = #{id}
+    </update>
+
+    <delete id="deletePhoto">
+        delete from photos where id = #{id}
+    </delete>
+
+    <insert id="insertWish">
+        insert into wishes
+        (title, description, category, completed, image_url, location_name, note, expected_completed_at,
+         created_at, updated_at)
+        values
+        (#{title}, #{description}, #{category}, coalesce(#{completed}, 0), #{imageUrl}, #{locationName}, #{note},
+         nullif(#{expectedCompletedAt}, ''), now(), now())
+    </insert>
+
+    <update id="updateWish">
+        update wishes
+        set title = #{title},
+            description = #{description},
+            category = #{category},
+            completed = coalesce(#{completed}, 0),
+            image_url = #{imageUrl},
+            location_name = #{locationName},
+            note = #{note},
+            expected_completed_at = nullif(#{expectedCompletedAt}, ''),
+            updated_at = now()
+        where id = #{id}
+    </update>
+
+    <delete id="deleteWish">
+        delete from wishes where id = #{id}
+    </delete>
+
+    <insert id="insertDiary">
+        insert into diaries
+        (role, author_user_id, title, summary, content_markdown, visibility, mood_key, entry_date, weather, temperature,
+         province, city, district, location_name, created_at, updated_at, deleted)
+        values
+        (#{role}, #{authorUserId}, #{title}, #{summary}, #{contentMarkdown}, #{visibility}, #{moodKey}, #{date},
+         #{weather}, #{temperature}, #{province}, #{city}, #{district}, #{locationName}, now(), now(), 0)
+    </insert>
+
+    <update id="updateDiary">
+        update diaries
+        set role = #{role},
+            author_user_id = #{authorUserId},
+            title = #{title},
+            summary = #{summary},
+            content_markdown = #{contentMarkdown},
+            visibility = #{visibility},
+            mood_key = #{moodKey},
+            entry_date = #{date},
+            weather = #{weather},
+            temperature = #{temperature},
+            province = #{province},
+            city = #{city},
+            district = #{district},
+            location_name = #{locationName},
+            updated_at = now()
+        where id = #{id} and deleted = 0
+    </update>
+
+    <update id="softDeleteDiary">
+        update diaries
+        set deleted = 1,
+            deleted_at = now()
+        where id = #{id} and deleted = 0
+    </update>
+
+    <insert id="insertMessage">
+        insert into messages
+        (author_user_id, content, image_url, image_object_name, image_content_type, image_size_bytes, created_at)
+        values
+        (#{authorUserId}, #{content}, #{imageUrl}, #{imageObjectName}, #{imageContentType}, #{imageSizeBytes}, now())
+    </insert>
+
+    <update id="updateMessage">
+        update messages
+        set author_user_id = #{authorUserId},
+            content = #{content},
+            image_url = #{imageUrl},
+            image_object_name = #{imageObjectName},
+            image_content_type = #{imageContentType},
+            image_size_bytes = #{imageSizeBytes}
+        where id = #{id} and deleted_at is null
+    </update>
+
+    <update id="softDeleteMessage">
+        update messages set deleted_at = now() where id = #{id} and deleted_at is null
+    </update>
+
+    <insert id="insertMoment">
+        insert into moments
+        (title, content, event_time, end_time, location_name, address, longitude, latitude, category,
+         images_json, created_by_user_id, created_at, updated_at)
+        values
+        (#{title}, #{content}, #{eventTime}, nullif(#{endTime}, ''), #{locationName}, #{address}, #{longitude},
+         #{latitude}, #{category}, #{imagesJson}, #{createdByUserId}, now(), now())
+    </insert>
+
+    <update id="updateMoment">
+        update moments
+        set title = #{title},
+            content = #{content},
+            event_time = #{eventTime},
+            end_time = nullif(#{endTime}, ''),
+            location_name = #{locationName},
+            address = #{address},
+            longitude = #{longitude},
+            latitude = #{latitude},
+            category = #{category},
+            images_json = #{imagesJson},
+            created_by_user_id = #{createdByUserId},
+            updated_at = now()
+        where id = #{id} and deleted_at is null
+    </update>
+
+    <update id="softDeleteMoment">
+        update moments set deleted_at = now() where id = #{id} and deleted_at is null
+    </update>
+</mapper>

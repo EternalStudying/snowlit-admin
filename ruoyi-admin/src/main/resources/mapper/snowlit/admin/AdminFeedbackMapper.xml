@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.snowlit.admin.mapper.AdminFeedbackMapper">
+    <resultMap id="UserFeedbackResult" type="com.ruoyi.snowlit.admin.domain.UserFeedback">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="type" column="type"/>
+        <result property="status" column="status"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="contact" column="contact"/>
+        <result property="submitUser" column="submit_user"/>
+        <result property="imageUrlsJson" column="image_urls_json"/>
+        <result property="pageUrl" column="page_url"/>
+        <result property="userAgent" column="user_agent"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="FeedbackSelect">
+        select f.id,
+               f.user_id,
+               f.type,
+               f.status,
+               f.title,
+               f.content,
+               f.contact,
+               u.display_name as submit_user,
+               f.image_urls_json,
+               f.page_url,
+               f.user_agent,
+               f.created_at,
+               f.updated_at
+        from feedback f
+        left join users u on u.id = f.user_id
+    </sql>
+
+    <select id="selectList" resultMap="UserFeedbackResult">
+        <include refid="FeedbackSelect"/>
+        where 1 = 1
+        <if test="type != null and type != ''">
+            and f.type = #{type}
+        </if>
+        <if test="status != null and status != ''">
+            and f.status = #{status}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            and (f.title like concat('%', #{keyword}, '%')
+                 or f.content like concat('%', #{keyword}, '%')
+                 or f.contact like concat('%', #{keyword}, '%'))
+        </if>
+        <if test="beginTime != null and beginTime != ''">
+            and f.created_at &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and f.created_at &lt;= #{endTime}
+        </if>
+        order by f.created_at desc, f.id desc
+    </select>
+
+    <select id="selectById" resultMap="UserFeedbackResult">
+        <include refid="FeedbackSelect"/>
+        where f.id = #{id}
+        limit 1
+    </select>
+
+    <update id="updateStatus">
+        update feedback
+        set status = #{status},
+            updated_at = sysdate()
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from feedback where id = #{id}
+    </delete>
+</mapper>

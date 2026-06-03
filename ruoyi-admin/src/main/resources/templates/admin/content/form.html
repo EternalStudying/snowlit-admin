@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('内容管理')}"></head>
+<body class="snowlit-admin">
+<div class="snowlit-shell">
+    <div th:replace="~{admin/fragments :: sidebar('content')}"></div>
+    <main class="snowlit-main">
+        <div th:replace="~{admin/fragments :: topbar}"></div>
+        <div class="snowlit-content">
+            <div class="snowlit-card">
+                <h3 th:text="${mode == 'edit' ? '编辑' + moduleName : '新增' + moduleName}">内容表单</h3>
+                <form id="contentForm">
+                    <input type="hidden" name="module" th:value="${moduleName != null ? module : ''}">
+                    <input type="hidden" name="id" th:value="${id ?: ''}">
+
+                    <div th:if="${module == 'albums'}">
+                        <div class="form-group"><label>标题</label><input name="title" class="form-control" required th:value="${fields == null ? '' : (fields['title'] ?: '')}"></div>
+                        <div class="form-group"><label>描述</label><textarea name="description" class="form-control" rows="4" required th:text="${fields == null ? '' : (fields['description'] ?: '')}"></textarea></div>
+                        <div class="form-group"><label>封面图 URL</label><input name="coverPhotoUrl" class="form-control" required th:value="${fields == null ? '' : (fields['cover_photo_url'] ?: '')}"></div>
+                        <div class="form-group"><label>作者</label><input name="authorName" class="form-control" required th:value="${fields == null ? '' : (fields['author_name'] ?: '')}"></div>
+                        <div class="form-group"><label>事件日期</label><input name="eventDate" class="form-control" required placeholder="yyyy-MM-dd" th:value="${fields == null ? '' : (fields['event_date'] ?: '')}"></div>
+                        <div class="form-group"><label>地点</label><input name="location" class="form-control" required th:value="${fields == null ? '' : (fields['location'] ?: '')}"></div>
+                        <div class="form-group"><label>可见性</label><input name="visibility" class="form-control" required th:value="${fields == null ? 'public' : (fields['visibility'] ?: 'public')}"></div>
+                        <div class="checkbox"><label><input type="checkbox" name="pinned" value="true" th:checked="${fields != null && (fields['pinned'] == true || fields['pinned'] == 1 || fields['pinned'] == '1')}"> 置顶</label></div>
+                        <div class="form-group"><label>排序</label><input name="sortOrder" type="number" class="form-control" th:value="${fields == null ? 100 : (fields['sort_order'] ?: 100)}"></div>
+                    </div>
+
+                    <div th:if="${module == 'photos'}">
+                        <div class="form-group"><label>相册 ID</label><input name="albumId" type="number" class="form-control" required th:value="${fields == null ? '' : (fields['album_id'] ?: '')}"></div>
+                        <div class="form-group"><label>预览图 URL</label><input name="url" class="form-control" required th:value="${fields == null ? '' : (fields['preview_url'] ?: '')}"></div>
+                        <div class="form-group"><label>原图 URL</label><input name="thumbnailUrl" class="form-control" th:value="${fields == null ? '' : (fields['original_url'] ?: '')}"></div>
+                        <div class="form-group"><label>标题</label><input name="caption" class="form-control" required th:value="${fields == null ? '' : (fields['caption'] ?: '')}"></div>
+                        <div class="form-group"><label>描述</label><textarea name="description" class="form-control" rows="4" required th:text="${fields == null ? '' : (fields['description'] ?: '')}"></textarea></div>
+                        <div class="form-group"><label>拍摄日期</label><input name="takenAt" class="form-control" required placeholder="yyyy-MM-dd" th:value="${fields == null ? '' : (fields['taken_at'] ?: '')}"></div>
+                        <div class="form-group"><label>地点</label><input name="location" class="form-control" required th:value="${fields == null ? '' : (fields['location'] ?: '')}"></div>
+                        <div class="form-group"><label>宽度</label><input name="width" type="number" class="form-control" required th:value="${fields == null ? '' : (fields['width'] ?: '')}"></div>
+                        <div class="form-group"><label>高度</label><input name="height" type="number" class="form-control" required th:value="${fields == null ? '' : (fields['height'] ?: '')}"></div>
+                        <div class="form-group"><label>排序</label><input name="sortOrder" type="number" class="form-control" th:value="${fields == null ? 100 : (fields['sort_order'] ?: 100)}"></div>
+                    </div>
+
+                    <div th:if="${module == 'wishes'}">
+                        <div class="form-group"><label>标题</label><input name="title" class="form-control" required th:value="${fields == null ? '' : (fields['title'] ?: '')}"></div>
+                        <div class="form-group"><label>描述</label><textarea name="description" class="form-control" rows="4" required th:text="${fields == null ? '' : (fields['description'] ?: '')}"></textarea></div>
+                        <div class="form-group"><label>分类</label><input name="category" class="form-control" required th:value="${fields == null ? '' : (fields['category'] ?: '')}"></div>
+                        <div class="checkbox"><label><input type="checkbox" name="completed" value="true" th:checked="${fields != null && (fields['completed'] == true || fields['completed'] == 1 || fields['completed'] == '1')}"> 已完成</label></div>
+                        <div class="form-group"><label>图片 URL</label><input name="imageUrl" class="form-control" th:value="${fields == null ? '' : (fields['image_url'] ?: '')}"></div>
+                        <div class="form-group"><label>地点名称</label><input name="locationName" class="form-control" th:value="${fields == null ? '' : (fields['location_name'] ?: '')}"></div>
+                        <div class="form-group"><label>备注</label><textarea name="note" class="form-control" rows="4" th:text="${fields == null ? '' : (fields['note'] ?: '')}"></textarea></div>
+                        <div class="form-group"><label>预计完成时间</label><input name="expectedCompletedAt" class="form-control" placeholder="yyyy-MM-dd HH:mm:ss" th:value="${fields == null ? '' : (fields['expected_completed_at'] ?: '')}"></div>
+                    </div>
+
+                    <div th:if="${module == 'diaries'}">
+                        <div class="form-group"><label>角色</label><input name="role" class="form-control" required th:value="${fields == null ? '' : (fields['role'] ?: '')}"></div>
+                        <div class="form-group"><label>作者用户 ID</label><input name="authorUserId" type="number" class="form-control" required th:value="${fields == null ? '' : (fields['author_user_id'] ?: '')}"></div>
+                        <div class="form-group"><label>标题</label><input name="title" class="form-control" required th:value="${fields == null ? '' : (fields['title'] ?: '')}"></div>
+                        <div class="form-group"><label>摘要</label><input name="summary" class="form-control" required th:value="${fields == null ? '' : (fields['summary'] ?: '')}"></div>
+                        <div class="form-group"><label>正文 Markdown</label><textarea name="contentMarkdown" class="form-control" rows="8" required th:text="${fields == null ? '' : (fields['content_markdown'] ?: '')}"></textarea></div>
+                        <div class="form-group"><label>可见性</label><input name="visibility" class="form-control" required th:value="${fields == null ? 'public' : (fields['visibility'] ?: 'public')}"></div>
+                        <div class="form-group"><label>心情</label><input name="moodKey" class="form-control" required th:value="${fields == null ? '' : (fields['mood_key'] ?: '')}"></div>
+                        <div class="form-group"><label>日期</label><input name="date" class="form-control" required placeholder="yyyy-MM-dd" th:value="${fields == null ? '' : (fields['entry_date'] ?: '')}"></div>
+                        <div class="form-group"><label>天气</label><input name="weather" class="form-control" th:value="${fields == null ? '' : (fields['weather'] ?: '')}"></div>
+                        <div class="form-group"><label>温度</label><input name="temperature" type="number" step="0.1" class="form-control" th:value="${fields == null ? '' : (fields['temperature'] ?: '')}"></div>
+                        <div class="form-group"><label>省</label><input name="province" class="form-control" th:value="${fields == null ? '' : (fields['province'] ?: '')}"></div>
+                        <div class="form-group"><label>市</label><input name="city" class="form-control" th:value="${fields == null ? '' : (fields['city'] ?: '')}"></div>
+                        <div class="form-group"><label>区</label><input name="district" class="form-control" th:value="${fields == null ? '' : (fields['district'] ?: '')}"></div>
+                        <div class="form-group"><label>地点名称</label><input name="locationName" class="form-control" th:value="${fields == null ? '' : (fields['location_name'] ?: '')}"></div>
+                    </div>
+
+                    <div th:if="${module == 'messages'}">
+                        <div class="form-group"><label>作者用户 ID</label><input name="authorUserId" type="number" class="form-control" required th:value="${fields == null ? '' : (fields['author_user_id'] ?: '')}"></div>
+                        <div class="form-group"><label>内容</label><textarea name="content" class="form-control" rows="6" required th:text="${fields == null ? '' : (fields['content'] ?: '')}"></textarea></div>
+                        <div class="form-group"><label>图片 URL</label><input name="imageUrl" class="form-control" th:value="${fields == null ? '' : (fields['image_url'] ?: '')}"></div>
+                        <div class="form-group"><label>图片对象名</label><input name="imageObjectName" class="form-control" th:value="${fields == null ? '' : (fields['image_object_name'] ?: '')}"></div>
+                        <div class="form-group"><label>图片内容类型</label><input name="imageContentType" class="form-control" th:value="${fields == null ? '' : (fields['image_content_type'] ?: '')}"></div>
+                        <div class="form-group"><label>图片字节数</label><input name="imageSizeBytes" type="number" class="form-control" th:value="${fields == null ? '' : (fields['image_size_bytes'] ?: '')}"></div>
+                    </div>
+
+                    <div th:if="${module == 'moments'}">
+                        <div class="form-group"><label>标题</label><input name="title" class="form-control" required th:value="${fields == null ? '' : (fields['title'] ?: '')}"></div>
+                        <div class="form-group"><label>内容</label><textarea name="content" class="form-control" rows="6" required th:text="${fields == null ? '' : (fields['content'] ?: '')}"></textarea></div>
+                        <div class="form-group"><label>事件时间</label><input name="eventTime" class="form-control" required placeholder="yyyy-MM-dd HH:mm:ss" th:value="${fields == null ? '' : (fields['event_time'] ?: '')}"></div>
+                        <div class="form-group"><label>结束时间</label><input name="endTime" class="form-control" placeholder="yyyy-MM-dd HH:mm:ss" th:value="${fields == null ? '' : (fields['end_time'] ?: '')}"></div>
+                        <div class="form-group"><label>地点名称</label><input name="locationName" class="form-control" required th:value="${fields == null ? '' : (fields['location_name'] ?: '')}"></div>
+                        <div class="form-group"><label>地址</label><input name="address" class="form-control" th:value="${fields == null ? '' : (fields['address'] ?: '')}"></div>
+                        <div class="form-group"><label>经度</label><input name="longitude" type="number" step="any" class="form-control" required th:value="${fields == null ? '' : (fields['longitude'] ?: '')}"></div>
+                        <div class="form-group"><label>纬度</label><input name="latitude" type="number" step="any" class="form-control" required th:value="${fields == null ? '' : (fields['latitude'] ?: '')}"></div>
+                        <div class="form-group"><label>分类</label><input name="category" class="form-control" required th:value="${fields == null ? '' : (fields['category'] ?: '')}"></div>
+                        <div class="form-group"><label>图片 JSON</label><textarea name="imagesJson" class="form-control" rows="4" required th:text="${fields == null ? '[]' : (fields['images_json'] ?: '[]')}"></textarea></div>
+                        <div class="form-group"><label>创建用户 ID</label><input name="createdByUserId" type="number" class="form-control" required th:value="${fields == null ? '' : (fields['created_by_user_id'] ?: '')}"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <a class="btn btn-default" th:href="@{/admin/content}">返回</a>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+<script th:inline="javascript">
+    var contentMode = [[${mode}]];
+    $("#contentForm").validate({
+        submitHandler: function () {
+            $.post(ctx + "admin/content/" + contentMode, $("#contentForm").serialize(), function (result) {
+                if (result.code === 0) {
+                    window.location.href = ctx + "admin/content";
+                } else {
+                    $.modal.alertError(result.msg || "保存失败");
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

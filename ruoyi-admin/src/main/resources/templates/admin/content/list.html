@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('内容浏览')}"></head>
+<body class="snowlit-admin">
+<div class="snowlit-shell">
+    <div th:replace="~{admin/fragments :: sidebar('content')}"></div>
+    <main class="snowlit-main">
+        <div th:replace="~{admin/fragments :: topbar}"></div>
+        <div class="snowlit-content">
+            <div class="snowlit-card">
+                <form id="contentSearch" class="form-inline m-b-sm">
+                    <select name="module" class="form-control">
+                        <option value="">全部</option>
+                        <option value="albums">相册</option>
+                        <option value="photos">照片</option>
+                        <option value="wishes">清单</option>
+                        <option value="diaries">日记</option>
+                        <option value="messages">留言</option>
+                        <option value="moments">故事时间线</option>
+                    </select>
+                    <input name="keyword" class="form-control" placeholder="关键词">
+                    <input name="beginTime" class="form-control" placeholder="开始时间">
+                    <input name="endTime" class="form-control" placeholder="结束时间">
+                    <button type="button" class="btn btn-primary" onclick="refreshTable()">搜索</button>
+                    <button type="button" class="btn btn-success" onclick="addContent()">新增</button>
+                </form>
+                <table id="contentTable"></table>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+<script>
+    var prefix = ctx + "admin/content";
+    $("#contentTable").bootstrapTable({
+        url: prefix + "/list",
+        method: "post",
+        contentType: "application/x-www-form-urlencoded",
+        pagination: true,
+        sidePagination: "server",
+        queryParams: function (params) {
+            return {
+                pageSize: params.limit,
+                pageNum: params.offset / params.limit + 1,
+                module: $("#contentSearch [name='module']").val(),
+                keyword: $("#contentSearch [name='keyword']").val(),
+                beginTime: $("#contentSearch [name='beginTime']").val(),
+                endTime: $("#contentSearch [name='endTime']").val()
+            };
+        },
+        columns: [
+            { field: "module", title: "模块", formatter: snowlitText },
+            { field: "id", title: "ID" },
+            { field: "title", title: "标题", formatter: snowlitText },
+            { field: "summary", title: "摘要", formatter: snowlitText },
+            { field: "creator", title: "创建人", formatter: snowlitText },
+            { field: "createdAt", title: "创建时间", formatter: snowlitText },
+            { field: "updatedAt", title: "更新时间", formatter: snowlitText },
+            { field: "status", title: "状态", formatter: snowlitText },
+            { title: "操作", formatter: function (value, row) {
+                var actions = '<a class="btn btn-info btn-xs" href="' + prefix + '/view/' + row.module + '/' + row.id + '">查看</a>';
+                if (isManageable(row.module)) {
+                    actions += ' <a class="btn btn-success btn-xs" href="' + prefix + '/edit/' + row.module + '/' + row.id + '">编辑</a>';
+                    actions += ' <button class="btn btn-danger btn-xs" onclick="removeContent(\'' + row.module + '\',' + row.id + ')">删除</button>';
+                }
+                return actions;
+            }}
+        ]
+    });
+    function refreshTable() {
+        $("#contentTable").bootstrapTable("refresh", { pageNumber: 1 });
+    }
+    function isManageable(module) {
+        return module === "albums" || module === "photos" || module === "wishes" || module === "diaries" || module === "messages" || module === "moments";
+    }
+    function addContent() {
+        var module = $("#contentSearch [name='module']").val();
+        if (!isManageable(module)) {
+            $.modal.alertWarning("请先选择要新增的模块");
+            return;
+        }
+        window.location.href = prefix + "/add/" + module;
+    }
+    function removeContent(module, id) {
+        $.modal.confirm("确定删除该内容吗？", function () {
+            $.post(prefix + "/remove", { module: module, id: id }, function (result) {
+                result.code === 0 ? refreshTable() : $.modal.alertError(result.msg || "删除失败");
+            });
+        });
+    }
+</script>
+</body>
+</html>

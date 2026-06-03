@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('处理反馈')}"></head>
+<body class="snowlit-admin">
+<div class="snowlit-shell">
+    <div th:replace="~{admin/fragments :: sidebar('feedback')}"></div>
+    <main class="snowlit-main">
+        <div th:replace="~{admin/fragments :: topbar}"></div>
+        <div class="snowlit-content">
+            <div class="snowlit-card" th:if="${feedback != null}">
+                <h3 th:text="${feedback.title ?: '-'}">-</h3>
+                <p th:text="${feedback.content ?: '-'}">-</p>
+                <form id="processForm">
+                    <input type="hidden" name="id" th:value="${feedback.id}">
+                    <div class="form-group">
+                        <label>状态</label>
+                        <select name="status" class="form-control">
+                            <option value="pending" th:selected="${feedback.status == 'pending'}">pending</option>
+                            <option value="processing" th:selected="${feedback.status == 'processing'}">processing</option>
+                            <option value="resolved" th:selected="${feedback.status == 'resolved'}">resolved</option>
+                            <option value="rejected" th:selected="${feedback.status == 'rejected'}">rejected</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <a class="btn btn-default" th:href="@{/admin/feedback}">返回</a>
+                </form>
+            </div>
+            <div class="snowlit-card" th:if="${feedback == null}">反馈不存在</div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+<script>
+    $("#processForm").on("submit", function (e) {
+        e.preventDefault();
+        $.post(ctx + "admin/feedback/status", $("#processForm").serialize(), function (result) {
+            if (result.code === 0) {
+                window.location.href = ctx + "admin/feedback";
+            } else {
+                $.modal.alertError(result.msg || "保存失败");
+            }
+        });
+    });
+</script>
+</body>
+</html>

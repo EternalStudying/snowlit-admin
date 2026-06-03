@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.snowlit.admin.mapper.AdminUpdateNoticeMapper">
+    <resultMap id="UpdateNoticeResult" type="com.ruoyi.snowlit.admin.domain.UpdateNotice">
+        <id property="id" column="id"/>
+        <result property="clientType" column="client_type"/>
+        <result property="title" column="title"/>
+        <result property="version" column="version"/>
+        <result property="itemsJson" column="items_json"/>
+        <result property="enabled" column="enabled"/>
+        <result property="publishedAt" column="published_at"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="selectList" resultMap="UpdateNoticeResult">
+        select id, client_type, title, version, items_json, enabled, published_at, created_at, updated_at
+        from notices
+        where 1 = 1
+        <if test="enabled != null">
+            and enabled = #{enabled}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            and (title like concat('%', #{keyword}, '%')
+                 or version like concat('%', #{keyword}, '%')
+                 or client_type like concat('%', #{keyword}, '%')
+                 or items_json like concat('%', #{keyword}, '%'))
+        </if>
+        order by published_at desc, id desc
+    </select>
+
+    <select id="selectById" resultMap="UpdateNoticeResult">
+        select id, client_type, title, version, items_json, enabled, published_at, created_at, updated_at
+        from notices
+        where id = #{id}
+        limit 1
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.snowlit.admin.domain.UpdateNotice" useGeneratedKeys="true" keyProperty="id">
+        insert into notices(client_type, title, version, items_json, enabled, published_at, created_at, updated_at)
+        values(#{clientType}, #{title}, #{version}, #{itemsJson}, #{enabled}, #{publishedAt}, sysdate(), sysdate())
+    </insert>
+
+    <update id="update" parameterType="com.ruoyi.snowlit.admin.domain.UpdateNotice">
+        update notices
+        set client_type = #{clientType},
+            title = #{title},
+            version = #{version},
+            items_json = #{itemsJson},
+            enabled = #{enabled},
+            published_at = #{publishedAt},
+            updated_at = sysdate()
+        where id = #{id}
+    </update>
+
+    <update id="disableByClientType">
+        update notices
+        set enabled = 0, updated_at = sysdate()
+        where client_type = #{clientType}
+        <if test="excludeId != null">
+            and id != #{excludeId}
+        </if>
+    </update>
+
+    <update id="enableById">
+        update notices set enabled = 1, updated_at = sysdate() where id = #{id}
+    </update>
+
+    <update id="disableById">
+        update notices set enabled = 0, updated_at = sysdate() where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from notices where id = #{id}
+    </delete>
+</mapper>

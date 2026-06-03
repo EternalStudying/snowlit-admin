@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('用户反馈')}"></head>
+<body class="snowlit-admin">
+<div class="snowlit-shell">
+    <div th:replace="~{admin/fragments :: sidebar('feedback')}"></div>
+    <main class="snowlit-main">
+        <div th:replace="~{admin/fragments :: topbar}"></div>
+        <div class="snowlit-content">
+            <div class="snowlit-card">
+                <form id="feedbackSearch" class="form-inline m-b-sm">
+                    <select name="type" class="form-control">
+                        <option value="">全部类型</option>
+                        <option value="bug">bug</option>
+                        <option value="feature">feature</option>
+                        <option value="experience">experience</option>
+                        <option value="other">other</option>
+                    </select>
+                    <select name="status" class="form-control">
+                        <option value="">全部状态</option>
+                        <option value="pending">pending</option>
+                        <option value="processing">processing</option>
+                        <option value="resolved">resolved</option>
+                        <option value="rejected">rejected</option>
+                    </select>
+                    <input name="keyword" class="form-control" placeholder="标题、内容或联系方式">
+                    <input name="beginTime" class="form-control" placeholder="开始时间">
+                    <input name="endTime" class="form-control" placeholder="结束时间">
+                    <button type="button" class="btn btn-primary" onclick="refreshTable()">搜索</button>
+                </form>
+                <table id="feedbackTable"></table>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{admin/fragments :: scripts}"></div>
+<script>
+    var prefix = ctx + "admin/feedback";
+    $("#feedbackTable").bootstrapTable({
+        url: prefix + "/list",
+        method: "post",
+        contentType: "application/x-www-form-urlencoded",
+        pagination: true,
+        sidePagination: "server",
+        queryParams: function (params) {
+            return {
+                pageSize: params.limit,
+                pageNum: params.offset / params.limit + 1,
+                type: $("#feedbackSearch [name='type']").val(),
+                status: $("#feedbackSearch [name='status']").val(),
+                keyword: $("#feedbackSearch [name='keyword']").val(),
+                beginTime: $("#feedbackSearch [name='beginTime']").val(),
+                endTime: $("#feedbackSearch [name='endTime']").val()
+            };
+        },
+        columns: [
+            { field: "id", title: "ID" },
+            { field: "type", title: "类型", formatter: snowlitText },
+            { field: "status", title: "状态", formatter: snowlitText },
+            { field: "title", title: "标题", formatter: snowlitText },
+            { field: "contact", title: "联系方式", formatter: snowlitText },
+            { field: "submitUser", title: "提交人", formatter: snowlitText },
+            { field: "createdAt", title: "提交时间", formatter: snowlitText },
+            { title: "操作", formatter: function (value, row) {
+                return '<a class="btn btn-info btn-xs" href="' + prefix + '/view/' + row.id + '">查看</a> ' +
+                    '<a class="btn btn-success btn-xs" href="' + prefix + '/process/' + row.id + '">处理</a> ' +
+                    '<button class="btn btn-primary btn-xs" onclick="setStatus(' + row.id + ', &quot;resolved&quot;)">已处理</button> ' +
+                    '<button class="btn btn-warning btn-xs" onclick="setStatus(' + row.id + ', &quot;rejected&quot;)">驳回</button> ' +
+                    '<button class="btn btn-danger btn-xs" onclick="removeFeedback(' + row.id + ')">删除</button>';
+            }}
+        ]
+    });
+    function refreshTable() {
+        $("#feedbackTable").bootstrapTable("refresh", { pageNumber: 1 });
+    }
+    function setStatus(id, status) {
+        $.post(prefix + "/status", { id: id, status: status }, function (result) {
+            result.code === 0 ? refreshTable() : $.modal.alertError(result.msg || "处理失败");
+        });
+    }
+    function removeFeedback(id) {
+        $.modal.confirm("确定删除该反馈吗？", function () {
+            $.post(prefix + "/remove", { id: id }, function (result) {
+                result.code === 0 ? refreshTable() : $.modal.alertError(result.msg || "删除失败");
+            });
+        });
+    }
+</script>
+</body>
+</html>
